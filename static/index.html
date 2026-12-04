@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お問い合わせ | go-contact-api デモ</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f5f6f8; color: #1a1f2b; margin: 0; }
+  main { max-width: 560px; margin: 48px auto; background: #fff; padding: 32px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  h1 { font-size: 1.4rem; margin-top: 0; }
+  label { display: block; font-weight: 600; margin-top: 16px; }
+  input, textarea { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border: 1px solid #ccd; border-radius: 4px; font: inherit; }
+  textarea { min-height: 140px; }
+  .err { color: #c0392b; font-size: .85rem; min-height: 1em; }
+  button { margin-top: 24px; width: 100%; padding: 12px; background: #0f1f3d; color: #fff; border: 0; border-radius: 4px; font-size: 1rem; cursor: pointer; }
+  #result { margin-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>お問い合わせ</h1>
+  <form id="form" novalidate>
+    <label for="name">お名前（必須）</label>
+    <input id="name" name="name">
+    <div class="err" data-for="name"></div>
+
+    <label for="email">メールアドレス（必須）</label>
+    <input id="email" name="email" type="email">
+    <div class="err" data-for="email"></div>
+
+    <label for="company">会社名</label>
+    <input id="company" name="company">
+    <div class="err" data-for="company"></div>
+
+    <label for="message">お問い合わせ内容（必須）</label>
+    <textarea id="message" name="message"></textarea>
+    <div class="err" data-for="message"></div>
+
+    <button type="submit">送信する</button>
+  </form>
+  <p id="result"></p>
+</main>
+<script>
+document.getElementById('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  document.querySelectorAll('.err').forEach(el => el.textContent = '');
+  const data = Object.fromEntries(new FormData(e.target));
+  const res = await fetch('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  const body = await res.json();
+  const result = document.getElementById('result');
+  if (res.ok) {
+    result.textContent = 'お問い合わせを受け付けました。ありがとうございます。';
+    e.target.reset();
+  } else {
+    result.textContent = body.error;
+    for (const [field, msg] of Object.entries(body.fields || {})) {
+      const el = document.querySelector(`.err[data-for="${field}"]`);
+      if (el) el.textContent = msg;
+    }
+  }
+});
+</script>
+</body>
+</html>
